@@ -1,0 +1,23 @@
+{
+    "f_region": {
+        "left": 0,
+        "top": 0,
+        "width": 1378,
+        "height": 800
+    },
+    "diamond_region": {
+        "left": 580,
+        "top": 700,
+        "width": 220,
+        "height": 100
+    },
+    "playing_region": {
+    "left": 0,
+    "top": 0,
+    "width": 1920,
+    "height": 1080
+    },
+    "threshold": 0.60,
+    "check_interval": 0.10,
+    "action_delay": 0.30
+}
