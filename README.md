@@ -509,15 +509,6 @@ Search for F again
 
 ---
 
-The program only requires:
-
-```text
-f_region
-playing_region
-```
-
----
-
 # Safety / Usage
 
 This project is intended as a personal desktop automation utility.
