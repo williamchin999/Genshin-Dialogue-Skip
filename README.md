@@ -509,24 +509,6 @@ Search for F again
 
 ---
 
-# Removing the Old Diamond Feature
-
-The current version no longer uses diamond detection.
-
-You can delete:
-
-```text
-templates/diamond.png
-```
-
-You should also remove this from `config.json` if it exists:
-
-```json
-"diamond_region": {
-    ...
-}
-```
-
 The program only requires:
 
 ```text
