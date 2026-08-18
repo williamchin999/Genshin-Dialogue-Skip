@@ -148,9 +148,6 @@ genshin-dialogue-automation/
     ├── f_prompt.png
     └── playing.png
 ```
-
-There is **no longer a `diamond.png` template**.
-
 ---
 
 # Configuration
