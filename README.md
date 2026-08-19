@@ -1,136 +1,131 @@
 # Genshin Impact Dialogue Automation
 
-A lightweight Python automation script that detects the **F prompt** in Genshin Impact, presses `F`, waits for the **Playing** indicator, then presses `F` and left-clicks. Once the Playing indicator disappears, the script waits 5 seconds before starting the process again.
+Windows automation utility for automatically progressing Genshin Impact dialogue using screen detection and keyboard/mouse input.
 
-## How It Works
+## Quick Start
 
-The automation continuously follows this sequence:
+### 1. Open Administrator Command Prompt
 
-```text
-Detect F Prompt
-      ↓
-Press F
-      ↓
-Wait for Playing Indicator
-      ↓
-Playing Detected
-      ↓
-Press F + Left Click
-      ↓
-Wait for Playing to Disappear
-      ↓
-Wait 5 Seconds
-      ↓
-Detect F Prompt Again
-      ↓
-Repeat
-```
+**Command Prompt must be run as Administrator** for reliable keyboard/mouse input.
 
-## Requirements
+Start Menu → search `cmd` → right-click **Command Prompt** → **Run as administrator**.
 
-* Windows
-* Python 3.10+
-* Genshin Impact
-* Genshin Impact running in Borderless Windowed or Windowed mode
-* Command Prompt
-* Administrator privileges
-
-### Administrator Command Prompt
-
-The script uses keyboard/mouse input through Python libraries. For the most reliable input detection and key presses, **Command Prompt must be run as Administrator**.
-
-To do this:
-
-1. Open the Windows Start menu.
-2. Search for `cmd`.
-3. Right-click **Command Prompt**.
-4. Select **Run as administrator**.
-5. Navigate to the project directory.
-6. Run the script from that Administrator Command Prompt.
-
-Example:
+### 2. Navigate to the Project
 
 ```cmd
 cd C:\path\to\genshin-dialogue-automation
-python main.py
 ```
 
-If you are using a virtual environment:
+### 3. Create the Virtual Environment
 
 ```cmd
-cd C:\path\to\genshin-dialogue-automation
-venv\Scripts\activate
-python main.py
+python -m venv .venv
 ```
 
----
+### 4. Activate the Virtual Environment
 
-## Installation
+```cmd
+.venv\Scripts\activate
+```
 
-### 1. Install Python
-
-Install Python 3.10 or newer.
-
-During installation, make sure:
+You should see:
 
 ```text
-Add Python to PATH
+(.venv) C:\...\genshin-dialogue-automation>
 ```
 
-is checked.
-
-Verify the installation:
-
-```cmd
-python --version
-```
-
----
-
-### 2. Clone or Download the Project
-
-Clone the repository:
-
-```cmd
-git clone <YOUR_REPOSITORY_URL>
-cd genshin-dialogue-automation
-```
-
-Or download the repository as a ZIP and extract it.
-
----
-
-### 3. Create a Virtual Environment
-
-It is recommended to use a virtual environment:
-
-```cmd
-python -m venv .venv && .venv\Scripts\activate
-```
-
-You should see something similar to:
-
-```text
-(venv) C:\...\genshin-dialogue-automation>
-```
-
----
-
-### 4. Install Dependencies
-
-Install the required packages:
+### 5. Install Dependencies
 
 ```cmd
 pip install -r requirements.txt
 ```
 
-The project uses:
+### 6. Run the Script
 
-* OpenCV
-* NumPy
-* PyAutoGUI
-* Keyboard
-* PyWin32
+```cmd
+python main.py
+```
+
+You should see:
+
+```text
+Genshin Dialogue Automation
+---------------------------
+F10 = Start / Stop
+F11 = Exit
+```
+
+Press **F10** to start/stop the automation.
+
+Press **F11** to exit.
+
+---
+
+## How It Works
+
+The automation follows this decision tree:
+
+```text
+                    ┌──────────────────┐
+                    │ Automation ON?   │
+                    └────────┬─────────┘
+                             │
+                       No ───┴─── Yes
+                       │           │
+                       ↓           ↓
+                    Wait      Genshin Active?
+                                   │
+                              No ───┴─── Yes
+                              │           │
+                              ↓           ↓
+                           Wait       Check prompts
+                                           │
+                     ┌─────────────────────┼─────────────────────┐
+                     │                     │                     │
+                     ↓                     ↓                     ↓
+                F detected?         Playing detected?    Click detected?
+                     │                     │                     │
+                    Yes                   Yes                   Yes
+                     │                     │                     │
+                     ↓                     ↓                     ↓
+                  Press F              Press F             Left Click
+                     │                     │                     │
+                     └─────────────────────┼─────────────────────┘
+                                           │
+                                      Action Delay
+                                           │
+                                           ↓
+                                    Check prompts again
+                                           │
+                                           ↓
+                                   Nothing detected?
+                                           │
+                                      Yes ──┴── No
+                                       │         │
+                                       ↓         └── Check again
+                                  Cooldown
+                                      │
+                                      ↓
+                                 Check again
+```
+
+---
+
+## Requirements
+
+- Windows
+- Python 3.10+
+- Genshin Impact
+- Windowed or Borderless Windowed mode
+- Administrator privileges
+
+The script uses:
+
+- OpenCV
+- NumPy
+- PyAutoGUI
+- Keyboard
+- PyWin32
 
 ---
 
@@ -146,13 +141,15 @@ genshin-dialogue-automation/
 │
 └── templates/
     ├── f_prompt.png
-    └── playing.png
+    ├── playing.png
+    └── click_to_continue.png
 ```
+
 ---
 
-# Configuration
+## Configuration
 
-The script uses `config.json` to determine where it searches for the F prompt and Playing indicator.
+Detection regions and timing are controlled through `config.json`.
 
 Example:
 
@@ -170,355 +167,174 @@ Example:
         "width": 250,
         "height": 150
     },
+    "click_to_continue_region": {
+        "left": 850,
+        "top": 850,
+        "width": 250,
+        "height": 150
+    },
     "threshold": 0.8,
     "check_interval": 0.15,
     "action_delay": 0.3,
-    "playing_cooldown": 5.0
+    "cooldown": 3.0
 }
 ```
 
-## `f_region`
+### Detection Settings
 
-The area of the Genshin window where the script searches for:
+| Setting | Purpose |
+|---|---|
+| `f_region` | Area searched for the F prompt |
+| `playing_region` | Area searched for the Playing indicator |
+| `click_to_continue_region` | Area searched for Click to Continue |
+| `threshold` | Required template-match confidence |
+| `check_interval` | Detection polling interval |
+| `action_delay` | Delay after pressing/clicking |
+| `cooldown` | Wait time when no prompt is detected |
 
-```text
-f_prompt.png
-```
+### Threshold
 
-## `playing_region`
-
-The area where the script searches for:
-
-```text
-playing.png
-```
-
-## `threshold`
-
-Controls how closely the screenshot must match the template.
-
-Example:
+Higher values require a closer image match.
 
 ```json
 "threshold": 0.8
 ```
 
-Higher values require a closer match.
-
-If detection is unreliable, you can try:
+If detection is unreliable, try:
 
 ```json
 "threshold": 0.75
 ```
 
-or:
-
-```json
-"threshold": 0.70
-```
-
-Avoid setting this unnecessarily low because it can cause false detections.
-
-## `check_interval`
-
-How frequently the screen is checked.
-
-```json
-"check_interval": 0.15
-```
-
-Lower values check more frequently but may use more CPU.
-
-## `action_delay`
-
-Delay after an action.
-
-```json
-"action_delay": 0.3
-```
-
-## `playing_cooldown`
-
-How long the script waits after the Playing indicator disappears before searching for the next F prompt.
-
-```json
-"playing_cooldown": 5.0
-```
+Avoid setting the threshold unnecessarily low because this can cause false detections.
 
 ---
 
-# Templates
+## Templates
 
-The automation relies on two image templates.
-
-## `f_prompt.png`
-
-This should be a screenshot containing the F interaction prompt.
-
-The template should be cropped tightly around the F prompt.
-
-Avoid including large amounts of unrelated UI.
-
----
-
-## `playing.png`
-
-This should be a screenshot of the Playing indicator that appears after the F prompt sequence.
-
-Again, crop the template as tightly as possible around the indicator.
-
-The more consistent the template is with what actually appears on screen, the more reliable OpenCV template matching will be.
-
----
-
-# Running the Script
-
-## 1. Start Genshin Impact
-
-Launch Genshin Impact and enter the area where you want the automation to run.
-
-For best results, use:
+Templates are stored in:
 
 ```text
-Borderless Windowed
+templates/
 ```
 
-or:
+### `f_prompt.png`
 
-```text
-Windowed
-```
+Image of the F interaction prompt.
+
+Crop the image tightly around the prompt and avoid unnecessary UI.
+
+### `playing.png`
+
+Image of the Playing indicator.
+
+Crop tightly around the indicator.
+
+### `click_to_continue.png`
+
+Image of the Click to Continue prompt.
+
+Crop tightly around the prompt.
+
+For reliable detection, templates should closely match the appearance and scale of the elements in-game.
 
 ---
 
-## 2. Open Administrator Command Prompt
+## Controls
 
-**This is important.**
-
-Open Command Prompt using:
-
-```text
-Run as administrator
-```
-
-Then navigate to the project:
-
-```cmd
-cd C:\path\to\genshin-dialogue-automation
-```
-
-If using a virtual environment:
-
-```cmd
-venv\Scripts\activate
-```
+| Key | Action |
+|---|---|
+| **F10** | Start / Stop automation |
+| **F11** | Exit |
 
 ---
 
-## 3. Start the Script
+## Troubleshooting
 
-Run:
-
-```cmd
-python main.py
-```
-
-You should see:
-
-```text
-Genshin Dialogue Automation
----------------------------
-F10 = Start / Stop
-F11 = Exit
-```
-
----
-
-# Controls
-
-### F10
-
-Starts or stops the automation.
-
-```text
-F10 = Start / Stop
-```
-
-### F11
-
-Exits the program.
-
-```text
-F11 = Exit
-```
-
----
-
-# Automation States
-
-The program works as a simple state machine.
-
-## State 1 — Find F Prompt
-
-The script continuously searches the configured `f_region`.
-
-When `f_prompt.png` is detected:
-
-```text
-Press F
-```
-
-The script then moves to the Playing detection state.
-
----
-
-## State 2 — Wait for Playing
-
-The script searches for:
-
-```text
-playing.png
-```
-
-It does **not** press F repeatedly while waiting.
-
-Once Playing is detected:
-
-```text
-Press F
-Left Click
-```
-
----
-
-## State 3 — Wait for Playing to Disappear
-
-After pressing F and clicking, the script waits for `playing.png` to disappear.
-
-It does not immediately start looking for another F prompt.
-
----
-
-## State 4 — Cooldown
-
-Once Playing disappears, the script waits:
-
-```text
-5 seconds
-```
-
-by default.
-
-This prevents the script from immediately detecting stale UI elements from the previous interaction.
-
----
-
-## State 5 — Start Again
-
-After the cooldown completes, the script goes back to:
-
-```text
-Detect F Prompt
-```
-
-The entire sequence repeats.
-
----
-
-# Troubleshooting
-
-## F is detected but nothing happens
-
-Make sure Command Prompt was started with:
-
-```text
-Run as administrator
-```
-
-Then run:
-
-```cmd
-python main.py
-```
-
-Also verify that Genshin is the active window.
-
----
-
-## F prompt is not detected
-
-Check:
-
-1. `f_prompt.png` is inside `templates/`.
-2. `f_region` covers the location of the F prompt.
-3. The template looks similar to the actual F prompt.
-4. The threshold isn't too high.
-
-Try:
-
-```json
-"threshold": 0.75
-```
-
----
-
-## Playing is not detected
-
-Check:
-
-1. `playing.png` exists in `templates/`.
-2. `playing_region` covers the Playing indicator.
-3. The template is tightly cropped.
-4. The threshold isn't too high.
-
----
-
-## Script detects Playing but doesn't click
+### Script does not detect Genshin
 
 Make sure:
 
-* Command Prompt is running as Administrator.
-* Genshin is the foreground window.
-* Genshin is running in Windowed or Borderless Windowed mode.
+- Genshin is running.
+- Genshin is in Windowed or Borderless Windowed mode.
+- The Genshin window title contains `Genshin Impact`.
 
----
+### F prompt isn't detected
 
-## Script repeatedly presses F
+Check:
 
-The script is designed to avoid repeatedly pressing F during the same Playing detection.
+- `templates/f_prompt.png` exists.
+- `f_region` covers the F prompt.
+- The template matches the in-game prompt.
+- `threshold` isn't too high.
 
-The sequence is:
+### Playing isn't detected
 
-```text
-F detected
-    ↓
-Press F once
-    ↓
-Wait for Playing
-    ↓
-Playing detected
-    ↓
-Press F + Click once
-    ↓
-Wait for Playing to disappear
-    ↓
-5 second cooldown
-    ↓
-Search for F again
+Check:
+
+- `templates/playing.png` exists.
+- `playing_region` covers the indicator.
+- The template is tightly cropped.
+- `threshold` isn't too high.
+
+### Click to Continue isn't detected
+
+Check:
+
+- `templates/click_to_continue.png` exists.
+- `click_to_continue_region` covers the prompt.
+- The template matches the in-game appearance.
+
+### Keyboard/mouse input doesn't work
+
+Make sure **Command Prompt is running as Administrator**.
+
+Then restart the script:
+
+```cmd
+python main.py
 ```
 
+Also make sure Genshin is the active window.
+
+### EXE version crashes
+
+Run the EXE from Command Prompt instead of double-clicking it:
+
+```cmd
+GenshinAutomation.exe
+```
+
+This keeps the error output visible and makes Python/PyInstaller errors easier to diagnose.
+
 ---
 
-# Safety / Usage
+## Building the EXE
 
-This project is intended as a personal desktop automation utility.
+Once the Python version is working, create a standalone executable with PyInstaller:
 
-Use it responsibly and be aware that third-party automation may conflict with the rules or terms of service of games or other software.
+```cmd
+python -m PyInstaller --clean --noconfirm --onefile --console --uac-admin --name GenshinAutomation --hidden-import=pyscreeze --hidden-import=PIL --hidden-import=PIL.Image --hidden-import=PIL.ImageGrab --add-data "config.json;." --add-data "templates;templates" main.py
+```
 
-The script should only be active when you intend for it to control your keyboard and mouse.
+The executable will be created at:
+
+```text
+dist/GenshinAutomation.exe
+```
+
+Because this uses `--onefile`, the EXE can be moved and run independently without the project folder, virtual environment, or Python installation.
 
 ---
 
-# License
+## Usage
+
+Start Genshin, run the automation, and press **F10** when you want it active.
+
+The script should only be enabled when you intend for it to control your keyboard and mouse.
+
+Third-party automation may conflict with the rules or terms of service of games or other software. Use at your own discretion.
+
+## License
 
 Add your preferred license here if publishing the project publicly.
