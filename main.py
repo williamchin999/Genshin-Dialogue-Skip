@@ -23,7 +23,7 @@ F_REGION = config["f_region"]
 PLAYING_REGION = config["playing_region"]
 CLICK_TO_CONTINUE_REGION = config["click_to_continue_region"]
 
-THRESHOLD = config.get("threshold", 0.80)
+THRESHOLD = config.get("threshold", 0.60)
 CHECK_INTERVAL = config.get("check_interval", 0.15)
 ACTION_DELAY = config.get("action_delay", 0.3)
 COOLDOWN = config.get("cooldown", 3.0)
@@ -151,6 +151,7 @@ def template_detected(screen, template):
         cv2.TM_CCOEFF_NORMED
     )
 
+    #min,max,x,y
     _, confidence, _, _ = cv2.minMaxLoc(result)
 
     return confidence >= THRESHOLD, confidence
@@ -281,6 +282,10 @@ while True:
         f"\nNeither F nor Playing detected nor click to continue -> "
         f"{COOLDOWN:.1f}s cooldown"
     )
+
+    # ========================================================
+    # Live Cooldown Timer
+    # ========================================================
 
     cooldown_end = time.time() + COOLDOWN
 
