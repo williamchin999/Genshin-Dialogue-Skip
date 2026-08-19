@@ -114,7 +114,7 @@ The automation follows this decision tree:
 ## Requirements
 
 - Windows
-- Python 3.10+
+- Python 3.14+
 - Genshin Impact
 - Windowed or Borderless Windowed mode
 - Administrator privileges
