@@ -151,35 +151,6 @@ genshin-dialogue-automation/
 
 Detection regions and timing are controlled through `config.json`.
 
-Example:
-
-```json
-{
-    "f_region": {
-        "left": 850,
-        "top": 850,
-        "width": 250,
-        "height": 150
-    },
-    "playing_region": {
-        "left": 850,
-        "top": 850,
-        "width": 250,
-        "height": 150
-    },
-    "click_to_continue_region": {
-        "left": 850,
-        "top": 850,
-        "width": 250,
-        "height": 150
-    },
-    "threshold": 0.8,
-    "check_interval": 0.15,
-    "action_delay": 0.3,
-    "cooldown": 3.0
-}
-```
-
 ### Detection Settings
 
 | Setting | Purpose |
@@ -212,31 +183,7 @@ Avoid setting the threshold unnecessarily low because this can cause false detec
 
 ## Templates
 
-Templates are stored in:
-
-```text
-templates/
-```
-
-### `f_prompt.png`
-
-Image of the F interaction prompt.
-
-Crop the image tightly around the prompt and avoid unnecessary UI.
-
-### `playing.png`
-
-Image of the Playing indicator.
-
-Crop tightly around the indicator.
-
-### `click_to_continue.png`
-
-Image of the Click to Continue prompt.
-
-Crop tightly around the prompt.
-
-For reliable detection, templates should closely match the appearance and scale of the elements in-game.
+Templates are screen update indicators
 
 ---
 
