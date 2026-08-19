@@ -6,7 +6,7 @@ import cv2
 import keyboard
 import numpy as np
 import pyautogui
-import win32gui
+import win32gui # type: ignore
 
 
 BASE_DIR = Path(__file__).parent
@@ -21,6 +21,7 @@ with open(BASE_DIR / "config.json", "r") as f:
 
 F_REGION = config["f_region"]
 PLAYING_REGION = config["playing_region"]
+CLICK_TO_CONTINUE_REGION = config["click_to_continue_region"]
 
 THRESHOLD = config.get("threshold", 0.80)
 CHECK_INTERVAL = config.get("check_interval", 0.15)
@@ -42,6 +43,11 @@ PLAYING_TEMPLATE = cv2.imread(
     cv2.IMREAD_GRAYSCALE
 )
 
+CLICK_TO_CONTINUE_TEMPLATE = cv2.imread(
+    str(BASE_DIR / "templates" / "click_to_continue.png"),
+    cv2.IMREAD_GRAYSCALE
+)
+
 
 if F_TEMPLATE is None:
     raise FileNotFoundError(
@@ -51,6 +57,11 @@ if F_TEMPLATE is None:
 if PLAYING_TEMPLATE is None:
     raise FileNotFoundError(
         "templates/playing.png was not found"
+    )
+
+if CLICK_TO_CONTINUE_TEMPLATE is None:
+    raise FileNotFoundError(
+        "templates/click_to_continue.png was not found"
     )
 
 
@@ -146,54 +157,41 @@ def template_detected(screen, template):
 
 
 # ------------------------------------------------------------
-# Detect F
+# Detect Screens
 # ------------------------------------------------------------
 
 def f_detected():
-
     screen = capture_region(F_REGION)
-
     return template_detected(
         screen,
         F_TEMPLATE
     )
 
-
-# ------------------------------------------------------------
-# Detect Playing
-# ------------------------------------------------------------
-
 def playing_detected():
-
     screen = capture_region(PLAYING_REGION)
-
     return template_detected(
         screen,
         PLAYING_TEMPLATE
     )
 
+def click_to_continue_detected():
+    screen = capture_region(CLICK_TO_CONTINUE_REGION)
+    return template_detected(
+        screen,
+        CLICK_TO_CONTINUE_TEMPLATE
+    )
 
 # ------------------------------------------------------------
 # Actions
 # ------------------------------------------------------------
 
 def press_f():
-
-    print("\nF detected -> pressing F")
-
+    print("\n pressing F")
     pyautogui.press("f")
 
-
-def press_f_and_click():
-
-    print("\nPlaying detected -> pressing F + clicking")
-
-    pyautogui.press("f")
-
-    time.sleep(0.1)
-
+def press_click():
+    print("\n pressing Click")
     pyautogui.click()
-
 
 # ------------------------------------------------------------
 # Automation
@@ -201,18 +199,13 @@ def press_f_and_click():
 
 running = False
 
-
 def toggle():
-
     global running
-
     running = not running
-
     print(
         "\nAutomation:",
         "STARTED" if running else "STOPPED"
     )
-
 
 keyboard.add_hotkey("f10", toggle)
 keyboard.add_hotkey("f11", lambda: exit())
@@ -230,23 +223,11 @@ print()
 # ------------------------------------------------------------
 
 while True:
-
-    # --------------------------------------------------------
-    # Automation disabled
-    # --------------------------------------------------------
-
     if not running:
-
         time.sleep(0.1)
         continue
 
-
-    # --------------------------------------------------------
-    # Make sure Genshin is active
-    # --------------------------------------------------------
-
     if not genshin_active():
-
         print(
             "\rWaiting for Genshin...",
             end="",
@@ -258,87 +239,52 @@ while True:
 
 
     # --------------------------------------------------------
-    # Check F prompt
+    # Check for prompts
     # --------------------------------------------------------
 
     f_found, f_confidence = f_detected()
-
-    print(
-        f"\rF: {f_confidence:.2f}",
-        end="",
-        flush=True
-    )
-
-
-    # ========================================================
-    # Priority 1: F prompt
-    # ========================================================
-
-    if f_found:
-
-        press_f()
-
-        time.sleep(0.5)
-
-        # ----------------------------------------------------
-        # Check Playing AFTER 0.5 second buffer
-        # ----------------------------------------------------
-
-        playing_found, playing_confidence = playing_detected()
-
-        print(
-            f"\rF: {f_confidence:.2f} | "
-            f"Playing: {playing_confidence:.2f}",
-            end="",
-            flush=True
-        )
-
-        if playing_found:
-
-            press_f_and_click()
-
-            time.sleep(ACTION_DELAY)
-
-        continue
-
-
-    # ========================================================
-    # Priority 2: Playing
-    #
-    # This catches Playing if it appears without an F prompt.
-    # ========================================================
-
-    playing_found, playing_confidence = playing_detected()
-
+    playing_found, playing_confidence = playing_detected()  
+    click_to_continue_found, click_to_continue_confidence = click_to_continue_detected()
+        
     print(
         f"\rF: {f_confidence:.2f} | "
         f"Playing: {playing_confidence:.2f}",
+        f"Click to Continue: {click_to_continue_confidence:.2f}",
         end="",
         flush=True
     )
 
-    if playing_found:
+    # ========================================================
+    # Prompts Found
+    # ========================================================
 
-        press_f_and_click()
-
+    if f_found:
+        press_f()
         time.sleep(ACTION_DELAY)
-
         continue
 
+    if playing_found:
+        press_f()
+        time.sleep(ACTION_DELAY)
+        continue
+
+    if click_to_continue_found:
+        press_click()
+        time.sleep(ACTION_DELAY)
+        continue
 
     # ========================================================
     # Neither detected
     # ========================================================
 
     print(
-        f"\nNeither F nor Playing detected -> "
+        f"\nNeither F nor Playing detected nor click to continue -> "
         f"{COOLDOWN:.1f}s cooldown"
     )
 
     cooldown_end = time.time() + COOLDOWN
 
     while running and time.time() < cooldown_end:
-
         remaining = cooldown_end - time.time()
 
         print(

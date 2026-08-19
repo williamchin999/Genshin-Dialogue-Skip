@@ -11,6 +11,12 @@
     "width": 1920,
     "height": 1080
     },
+    "click_to_continue_region": {
+    "left": 0,
+    "top": 0,
+    "width": 1920,
+    "height": 1080
+    },
     "threshold": 0.60,
     "check_interval": 0.10,
     "action_delay": 0.30
