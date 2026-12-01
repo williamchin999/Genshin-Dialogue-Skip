@@ -1,4 +1,4 @@
-# Genshin Impact Dialogue Automation
+# Computer Vision Automation Engine
 
 Windows automation utility for automatically progressing Genshin Impact dialogue using screen detection and keyboard/mouse input.
 
